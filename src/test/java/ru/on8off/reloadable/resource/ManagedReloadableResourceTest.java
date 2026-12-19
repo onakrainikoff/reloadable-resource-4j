@@ -3,6 +3,7 @@ package ru.on8off.reloadable.resource;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.Test;
 import ru.on8off.reloadable.resource.listener.ReloadableListener;
+import ru.on8off.reloadable.resource.listener.SetNewAndOldDataValueTo;
 import ru.on8off.reloadable.resource.listener.SetNewDataValueTo;
 import ru.on8off.reloadable.resource.loader.FileDataLoader;
 import ru.on8off.reloadable.resource.mapper.StringDataMapper;
@@ -32,7 +33,7 @@ class ManagedReloadableResourceTest {
                 countExceptions.incrementAndGet();
             }
         };
-        ReloadableListener<String> onNewData = new SetNewDataValueTo<>((data)-> countNewValues.incrementAndGet());
+        ReloadableListener<String> onNewData = new SetNewAndOldDataValueTo<>((newData, oldData)-> countNewValues.incrementAndGet());
 
         ManagedReloadableResource<String> managedReloadableResource = new ManagedReloadableResource<>("test", new FileDataLoader<>(path, new StringDataMapper()), 50, TimeUnit.MILLISECONDS, List.of(onNewData, onException));
         ReloadableData<String> data = managedReloadableResource.getData();

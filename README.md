@@ -31,7 +31,7 @@ Maven:
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-4j</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
 </dependency>
 ```
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.0'
+    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.1'
 }
 ```
 
@@ -196,7 +196,7 @@ ReloadableResource<String> resource = new ReloadableResource<>(
 
 ### Async loaded data getting
 
-Instead, to call `ReloadableResource.getData()` or `ReloadableResource.getDataValue()` you can use `SetNewDataTo` or `SetNewDataValueTo` listeners:
+Instead, to call `ReloadableResource.getData()` or `ReloadableResource.getDataValue()` you can use `SetNewDataTo`/`SetNewDataValueTo`/`SetNewAndOldDataTo`/`SetNewAndOldDataValueTo`   listeners:
 
 ```java
 Consumer<ReloadableData<String>> consumer = new Consumer<>() {
