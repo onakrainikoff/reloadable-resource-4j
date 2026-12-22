@@ -1,11 +1,14 @@
+**English** | [Русский](README.ru.md)
+
 # reloadable-resource-4j
+
 [![](https://jitpack.io/v/onakrainikoff/reloadable-resource-4j.svg)](https://jitpack.io/#onakrainikoff/reloadable-resource-4j)
 
 `reloadable-resource-4j` is a Java library implementing self reloadable resource pattern.
 
 ## Features
 - Periodic detection of resource changes using modification time.
-- Loading data from files, classpath resources, HTTP endpoints and any other custom data sources.
+- Loading data from files, `classpath` resources, HTTP endpoints and any other custom data sources.
 - Decompression of `.zip` or `.gz` files.
 - Mapping loaded data to Java types using built-in or custom mappers.
 - Listeners mechanism for observing data reload events.
@@ -31,7 +34,7 @@ Maven:
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-4j</artifactId>
-    <version>1.2.1</version>
+    <version>1.3.0</version>
 </dependency>
 ```
 
@@ -44,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.1'
+    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.3.0'
 }
 ```
 
@@ -77,7 +80,7 @@ ReloadableData<String> data = resource.getData();
 String value = data.getValue(); // or just resource.getDataValue()
 ```
 
-`FileDataLoader` can not detect changes of resource in classpath. In fact, the resource data will be loaded for the first time only.
+`FileDataLoader` can not detect changes of resource in `classpath`. In fact, the resource data will be loaded for the first time only.
 
 ### Load from HTTP
 
@@ -115,7 +118,7 @@ HttpDataLoader<String> dataLoader= new HttpDataLoader<>("https://example.com/dat
 ```
 ### Custom data loader
 
-For another data sources, implement the `DataLoader` interface and provide a `load()` method that returns a `ReloadableData<T>` instance.
+For other data sources, implement the `DataLoader` interface and provide a `load()` method that returns a `ReloadableData<T>` instance.
 The `load()` method receives the last known modification time of the resource, which can be used to determine if the resource has changed.
 
 ```java
