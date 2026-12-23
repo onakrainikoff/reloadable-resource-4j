@@ -51,6 +51,23 @@ dependencies {
 }
 ```
 
+## Концепция
+
+Библиотека `reloadable-resource-4j` предназначена для работы с данными, которые обновляются во время работы приложения без его перезапуска (конфигурации, справочники, списки правил и т. д.).
+
+Жизненный цикл ресурса разделен на три независимых компонента:
+
+- Загрузка (`DataLoader`) — отвечает за чтение данных из источника (файл, classpath, HTTP) и проверку актуальности по времени последнего изменения (`lastModified`). Повторное чтение и парсинг выполняются только при изменении ресурса (например, через заголовок If-Modified-Since и ответ 304 Not Modified).
+- Преобразование (`DataMapper`) — конвертирует сырые данные в целевой Java-тип. Мапперы можно объединять в цепочки через andThen() для многоступенчатой обработки.
+- Хранение и планирование (`ReloadableResource` / `ManagedReloadableResource`) — выполняет фоновые проверки по расписанию и предоставляет потокобезопасный доступ к последнему актуальному снимку данных (`ReloadableData<T>`).
+
+Доступ к данным поддерживается в двух режимах:
+
+- Pull-модель — получение текущего значения по запросу через `getData()` или `getDataValue()`.
+- Push-модель — реакция на события обновления через слушатели `ReloadableListener` (например, `SetNewDataValueTo`).
+
+Если при очередной перезагрузке возникает ошибка, текущее валидное значение в памяти сохраняется, а информация об ошибке передается в ReloadableListener.
+
 ## Использование
 
 ### Загрузка из файла
@@ -129,14 +146,14 @@ DataLoader<String> customDataLoader = new DataLoader<>() {
 
 Готовые DataMapper из коробки:
 
-| Mapper | Result |
+| Маппер | Назначение |
 |---|---|
-| `JsonNodeDataMapper` | Маппер для чтения контента как JSON в виде Jackson `JsonNode`|
-| `JsonObjectDataMapper<T>` | Маппер для чтения контента как JSON с десериализацией в Java тип|
-| `PropertiesDataMapper` | Маппер для чтения контента как `java.util.Properties` |
-| `StringDataMapper` | Маппер для чтения контента как `String` |
-| `StringListDataMapper` | Маппер для чтения контента как `List<String>` строк |
-| `InputStreamDataMapper` | Маппер-обертка для получения input stream. |
+| `JsonNodeDataMapper` | Парсит JSON в объект Jackson `JsonNode`|
+| `JsonObjectDataMapper<T>` | Десериализует JSON в пользовательский Java-тип `T`|
+| `PropertiesDataMapper` | Загружает содержимое в объект `java.util.Properties` |
+| `StringDataMapper` | Считывает всё содержимое в виде единой строки `String`|
+| `StringListDataMapper` | Разбивает содержимое построчно в список `List<String>`|
+| `InputStreamDataMapper` | Передаёт исходный `InputStream` без преобразований|
 
 Для пользовательского маппинга реализуйте интерфейс `DataMapper<F, T>` или унаследуйтесь от класса `BaseDataMapper<F, T>`.
 
@@ -192,7 +209,7 @@ ReloadableResource<String> resource = new ReloadableResource<>(
         listener);
 ```
 
-### Асинхронное получение загруженных данных
+### Push-модель получения загруженных данных
 
 Вместо вызовов `ReloadableResource.getData()` или `ReloadableResource.getDataValue()` вы можете использовать слушатели `SetNewDataTo`/`SetNewDataValueTo`/`SetNewAndOldDataTo`/`SetNewAndOldDataValueTo`:
 
@@ -249,8 +266,8 @@ Runtime.getRuntime().addShutdownHook(new Thread(resource::shutdown));
 
 ## Зависимости
 
-| Dependency | Version | Purpose |
-|---|---:|---|
+| Зависимость | Версия |
+|---|---:|
 | `org.apache.commons:commons-lang3` | `3.18.0` |
 | `commons-io:commons-io` | `2.16.1` |
 | `org.apache.httpcomponents.client5:httpclient5` | `5.6.5` |

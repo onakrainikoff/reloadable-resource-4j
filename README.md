@@ -51,6 +51,23 @@ dependencies {
 }
 ```
 
+## Concept
+
+The `reloadable-resource-4j` library is designed to handle external data that updates at runtime without restarting the application (such as configurations, lookup tables, rule sets, etc.).
+
+The resource lifecycle is decoupled into three independent components:
+
+- Loading (`DataLoader`) — fetches data from a source (file, classpath, HTTP) and checks for updates using the last modification timestamp (`lastModified`). Re-reading and parsing occur only when the resource actually changes (e.g., via the If-Modified-Since header and 304 Not Modified response).
+- Mapping (`DataMapper`) — converts raw data into the target Java type. Mappers can be chained together using andThen() to build multi-step processing pipelines.
+- Storage and Scheduling (`ReloadableResource` / `ManagedReloadableResource`) — runs scheduled background checks and provides thread-safe access to the latest valid data snapshot (`ReloadableData<T>`).
+
+Data consumption is supported in two modes:
+
+- Pull model — retrieving the current value on demand via `getData()` or `getDataValue()`.
+- Push model — reacting to reload events through `ReloadableListener` implementations (such as `SetNewDataValueTo`).
+
+- If an error occurs during a reload attempt, the last valid value remains intact in memory, and the error details are passed to the ReloadableListener.
+
 ## Usage
 
 ### Load from file
@@ -134,14 +151,14 @@ DataLoader<String> customDataLoader = new DataLoader<>() {
 
 Built-in data mappers:
 
-| Mapper | Result |
+| Mapper | Purpose |
 |---|---|
-| `JsonNodeDataMapper` | JSON as a Jackson `JsonNode`|
-| `JsonObjectDataMapper<T>` | JSON deserialized by Jackson to a Java type|
-| `PropertiesDataMapper` | Stream contents as `java.util.Properties` |
-| `StringDataMapper` | Entire stream as a `String` |
-| `StringListDataMapper` | Stream contents as `List<String>` lines |
-| `InputStreamDataMapper` | Pass-through mapper for an input stream. |
+| `JsonNodeDataMapper` | Parses JSON content into a Jackson `JsonNode`|
+| `JsonObjectDataMapper<T>` | Deserializes JSON content into a custom Java type `T`|
+| `PropertiesDataMapper` | Loads content into a `java.util.Properties` instance |
+| `StringDataMapper` | Reads the entire content as a single `String`|
+| `StringListDataMapper` | Splits content line by line into a `List<String>`|
+| `InputStreamDataMapper` | Exposes the raw `InputStream` without transformation |
 
 For custom mapping, implement the `DataMapper<F, T>` interface or extend `BaseDataMapper<F, T>` class.
 
@@ -254,8 +271,8 @@ Runtime.getRuntime().addShutdownHook(new Thread(resource::shutdown));
 
 ## Dependencies
 
-| Dependency | Version | Purpose |
-|---|---:|---|
+| Dependency | Version | 
+|---|---:|
 | `org.apache.commons:commons-lang3` | `3.18.0` |
 | `commons-io:commons-io` | `2.16.1` |
 | `org.apache.httpcomponents.client5:httpclient5` | `5.6.5` |
